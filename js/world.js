@@ -261,7 +261,19 @@
         else if ((t === T.grass || t === T.grass2) && !prot[y][x] && y > G + 1) this.grassList.push([x, y]);
       }
       // desenha tudo num RenderTexture
-      var rt = this.add.renderTexture(0, 0, MW * TS, MH * TS).setOrigin(0, 0).setDepth(-5);
+      this.groundMap = map;
+      this.groundRT = this.add.renderTexture(0, 0, MW * TS, MH * TS).setOrigin(0, 0).setDepth(-5);
+      this.drawGround();
+      // celular: se o WebGL perder o contexto e voltar, o RenderTexture volta vazio -> redesenha
+      var s = this, onGL = function () { if (!s.dead) try { s.drawGround(); } catch (e) { console.error(e); } };
+      N.events.on('gl-restored', onGL);
+      this.events.once('shutdown', function () { N.events.off('gl-restored', onGL); });
+    }
+
+    drawGround() {
+      var map = this.groundMap, rt = this.groundRT, T = this.T, x, y, t;
+      if (!map || !rt) return;
+      if (rt.clear) rt.clear();
       var tex = this.textures.get('tiles');
       var dt = rt.beginDraw ? rt : rt.texture;
       dt.beginDraw();
@@ -273,7 +285,6 @@
         if (tex.has(t)) dt.batchDrawFrame('tiles', t, x * TS, y * TS);
       }
       dt.endDraw();
-      this.groundRT = rt;
     }
 
     isSolidTile(tx, ty) { return ty < 0 || tx < 0 || tx >= MW || ty >= MH || this.solid[ty][tx]; }

@@ -124,10 +124,31 @@
       scene: list
     });
     N.game.events.once('ready', function () {
+      watchGL();
       var b = document.getElementById('boot');
       if (b) { b.classList.add('gone'); setTimeout(function () { b.remove(); }, 600); }
     });
   };
+
+  /* Celular: o WebGL pode perder o contexto (trocar de app, print, tela cheia, pouca memória) e a tela
+     fica azul vazia. Quando o contexto volta, avisa as cenas ('gl-restored') para redesenharem o que
+     estava em RenderTexture. Se não voltar em ~3s com a página visível, salva e recarrega. */
+  function watchGL() {
+    var r = N.game && N.game.renderer, cv = N.game && N.game.canvas;
+    if (!r || !r.gl || !cv) return;
+    N.glLostAt = 0;
+    cv.addEventListener('webglcontextlost', function () { N.glLostAt = Date.now(); N.save(); }, false);
+    cv.addEventListener('webglcontextrestored', function () {
+      N.glLostAt = 0;
+      setTimeout(function () { try { N.events.emit('gl-restored'); } catch (e) { console.error(e); } }, 60);
+    }, false);
+    setInterval(function () {
+      if (!N.glLostAt || document.hidden) { if (N.glLostAt && document.hidden) N.glLostAt = Date.now(); return; }
+      var lost = false; try { lost = r.gl.isContextLost(); } catch (e) { lost = true; }
+      if (!lost) { N.glLostAt = 0; return; }
+      if (Date.now() - N.glLostAt > 3000) { N.glLostAt = 0; N.save(); location.reload(); }
+    }, 1000);
+  }
 
   /* ---------------- small helpers ---------------- */
   N.util = {
