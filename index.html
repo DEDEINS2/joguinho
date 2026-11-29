@@ -7,6 +7,10 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Neneins">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
 <meta name="description" content="A Noite dos Neneins: um joguinho de aventura sob a Noite Estrelada.">
 <title>A Noite dos Neneins</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -36,6 +40,7 @@
   #rotate .phone::after { content:""; position:absolute; left:50%; bottom:5px; width:8px; height:4px; margin-left:-4px; background:var(--chrome); }
   #rotate h2 { margin:0; font-size:24px; font-weight:600; color:#fff4c9; }
   #rotate p { margin:0; font-size:17px; max-width:24ch; line-height:1.4; }
+  #rotate p.tap { font-size:14px; opacity:.7; margin-top:6px; }
   @keyframes turn { 0%,25% { transform:rotate(0); } 55%,85% { transform:rotate(-90deg); } 100% { transform:rotate(0); } }
   @media (orientation:portrait) and (max-width:820px) and (pointer:coarse) { #rotate { display:flex; } }
   @media (prefers-reduced-motion:reduce) { #rotate .phone, #boot .moon { animation:none; } }
@@ -45,7 +50,7 @@
 <body>
 <div id="game"></div>
 <div id="boot"><div class="moon"></div><p>acendendo as estrelas…</p></div>
-<div id="rotate" aria-live="polite"><div class="phone"></div><h2>Gire o celular</h2><p>A vila cabe melhor deitada. Vira de ladinho, neneim.</p></div>
+<div id="rotate" aria-live="polite"><div class="phone"></div><h2>Gire o celular</h2><p>A vila cabe melhor deitada. Vira de ladinho, neneim.</p><p class="tap">ou toque aqui para tela cheia</p></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/phaser/3.80.1/phaser.min.js"></script>
 <script>
 // Script loader: loads in order, tolerates missing files (other parts may not exist yet).

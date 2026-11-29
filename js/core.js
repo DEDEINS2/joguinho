@@ -42,17 +42,34 @@
 
   /* Tela cheia: entra ao começar o jogo (precisa de clique/tecla), tecla F alterna. */
   N.isFullscreen = function () { return !!(document.fullscreenElement || document.webkitFullscreenElement); };
+  var fsPending = false;
   N.enterFullscreen = function () {
     if (N.isFullscreen()) return;
     var el = document.documentElement, rq = el.requestFullscreen || el.webkitRequestFullscreen;
-    if (!rq) return;                                   // iPhone: sem suporte, segue normal
+    if (!rq || fsPending) return;                      // iPhone: sem suporte, segue normal
     try {
       var r = rq.call(el, { navigationUI: 'hide' });
+      if (r && r.then) { fsPending = true; setTimeout(function () { fsPending = false; }, 400); }
       if (r && r.then) r.then(function () { try { screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(function () {}); } catch (e) {} }, function () {});
     } catch (e) {}
   };
   N.exitFullscreen = function () { var ex = document.exitFullscreen || document.webkitExitFullscreen; if (ex && N.isFullscreen()) try { ex.call(document); } catch (e) {} };
   N.toggleFullscreen = function () { if (N.isFullscreen()) N.exitFullscreen(); else N.enterFullscreen(); };
+  /* Celular: o 1º toque em qualquer lugar (título, "gire o celular"...) já entra em tela cheia,
+     e se sair sem querer (gesto de voltar), o próximo toque volta. No computador, o 1º clique entra;
+     se a pessoa sair de propósito (Esc/F), respeita. Navegador exige gesto: touchend/pointerup/click. */
+  var fsDesktopDone = false;
+  N.isStandalone = function () {
+    return !!((window.matchMedia && (matchMedia('(display-mode: fullscreen)').matches || matchMedia('(display-mode: standalone)').matches)) || navigator.standalone);
+  };
+  function fsGesture() {
+    if (N.isFullscreen() || N.isStandalone()) return;
+    if (N.isTouch) { N.enterFullscreen(); return; }
+    if (!fsDesktopDone) { fsDesktopDone = true; N.enterFullscreen(); }
+  }
+  ['touchend', 'pointerup', 'click'].forEach(function (ev) { document.addEventListener(ev, fsGesture, true); });
+  document.addEventListener('keydown', function (e) { if (e.code !== 'KeyF' && e.code !== 'Escape') fsGesture(); }, true);
+
   window.addEventListener('keydown', function (e) {
     if (e.code === 'KeyF' && !e.repeat && !(e.target && /INPUT|TEXTAREA/.test(e.target.tagName))) N.toggleFullscreen();
   });
