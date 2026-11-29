@@ -106,10 +106,10 @@
         gg.fillStyle = rg; gg.fillRect(0, 0, 64, 64); cc.refresh();
       });
       if (!tx.exists('w_vig')) {
-        var vc = tx.createCanvas('w_vig', 240, 135), vg = vc.getContext();
-        var vr = vg.createRadialGradient(120, 70, 40, 120, 70, 150);
+        var vc = tx.createCanvas('w_vig', Math.round(N.W / 2), 135), vg = vc.getContext();
+        var vw = Math.round(N.W / 2), vr = vg.createRadialGradient(vw / 2, 70, 40, vw / 2, 70, 150 * vw / 240);
         vr.addColorStop(0, 'rgba(5,13,34,0)'); vr.addColorStop(0.6, 'rgba(5,13,34,.12)'); vr.addColorStop(1, 'rgba(5,13,34,.6)');
-        vg.fillStyle = vr; vg.fillRect(0, 0, 240, 135); vc.refresh();
+        vg.fillStyle = vr; vg.fillRect(0, 0, vw, 135); vc.refresh();
       }
       if (!tx.exists('w_arrow')) {
         var a = this.make.graphics({ add: false });
@@ -126,11 +126,11 @@
         var h = tx.createCanvas('w_hills', 480, 60), k = h.getContext();
         k.fillStyle = '#16306a';
         k.beginPath(); k.moveTo(0, 60);
-        for (var x = 0; x <= 480; x += 4) k.lineTo(x, 26 + 10 * Math.sin(x / 47) + 6 * Math.sin(x / 19 + 2));
+        for (var x = 0; x <= 480; x += 4) k.lineTo(x, 26 + 10 * Math.sin(x * Math.PI * 2 * 10 / 480) + 6 * Math.sin(x * Math.PI * 2 * 25 / 480 + 2));
         k.lineTo(480, 60); k.closePath(); k.fill();
         k.fillStyle = '#0f2352';
         k.beginPath(); k.moveTo(0, 60);
-        for (x = 0; x <= 480; x += 4) k.lineTo(x, 40 + 7 * Math.sin(x / 31 + 1) + 4 * Math.sin(x / 13));
+        for (x = 0; x <= 480; x += 4) k.lineTo(x, 40 + 7 * Math.sin(x * Math.PI * 2 * 15 / 480 + 1) + 4 * Math.sin(x * Math.PI * 2 * 37 / 480));
         k.lineTo(480, 60); k.closePath(); k.fill();
         h.refresh();
       }
@@ -305,14 +305,14 @@
       this.sky = this.add.tileSprite(0, 0, N.W, N.H, 'skyswirl').setOrigin(0).setScrollFactor(0).setDepth(-20);
       this.sky.setTileScale(2, 2);
       this.sky2 = this.add.tileSprite(0, 0, N.W, N.H, 'skyswirl').setOrigin(0).setScrollFactor(0).setDepth(-19.5).setTileScale(3, 3).setAlpha(0.22).setBlendMode(Phaser.BlendModes.ADD);
-      var moon = this.add.image(410, 30, 'moon').setScrollFactor(0.06, 0).setDepth(-18);
+      var moon = this.add.image(N.W - 70, 30, 'moon').setScrollFactor(0.06, 0).setDepth(-18);
       this.add.image(moon.x, moon.y, 'w_glowMoon').setScrollFactor(0.06, 0).setDepth(-19).setAlpha(0.6).setScale(1.8).setBlendMode(Phaser.BlendModes.ADD);
       this.hillsBg = this.add.tileSprite(0, 44, N.W, 60, 'w_hills').setOrigin(0).setScrollFactor(0, 0).setDepth(-16);
       // estrelas de fundo (ficam escondidas atrás do chão quando a câmera desce)
       var rnd = N.util.rng(9);
       this.bgStars = [];
       for (var i = 0; i < 46; i++) {
-        var st = this.add.image(rnd() * 1100, 4 + rnd() * 52, rnd() < 0.7 ? 'sparkle' : 'star')
+        var st = this.add.image(rnd() * (N.W + 0.25 * (MW * TS - N.W) + 20), 4 + rnd() * 52, rnd() < 0.7 ? 'sparkle' : 'star')
           .setScrollFactor(0.25, 0).setDepth(-17).setAlpha(0.35 + rnd() * 0.5);
         if (st.texture.key === 'star') {
           st.setScale(0.5 + rnd() * 0.4);
@@ -324,7 +324,7 @@
       // estrelas-lembrança: uma por lugar, acesas quando concluído
       this.skyStars = this.places.map(function (p, i) {
         var wx = s.PX[i] * TS + 8;
-        var x = 240 + 0.25 * (wx - 240), y = 12 + (i % 3) * 11;
+        var x = N.W / 2 + 0.25 * (wx - N.W / 2), y = 12 + (i % 3) * 11;
         var glow = s.add.image(x, y, 'w_glowGold').setScrollFactor(0.25, 0).setDepth(-17).setBlendMode(Phaser.BlendModes.ADD).setScale(0.5).setAlpha(0);
         var star = s.add.image(x, y, 'memoryStar').setScrollFactor(0.25, 0).setDepth(-16).setAlpha(0.18).setScale(0.6).setTint(0x8fa6d8);
         return { star: star, glow: glow };

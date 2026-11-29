@@ -59,24 +59,26 @@
       // redemoinho no céu
       g = this.add.graphics().setDepth(1);
       g.lineStyle(2, 0x7fb0e8, 0.18);
-      for (i = 0; i < 4; i++) { g.beginPath(); g.arc(170 + i * 90, 58 + (i % 2) * 16, 16 + (i % 2) * 6, 0.4, 5.0); g.strokePath(); }
+      var kx = W / 480;
+      for (i = 0; i < 4; i++) { g.beginPath(); g.arc((170 + i * 90) * kx, 58 + (i % 2) * 16, 16 + (i % 2) * 6, 0.4, 5.0); g.strokePath(); }
       // montanhas ao fundo (com neve na pontinha)
       g = this.add.graphics().setDepth(2);
-      var far = [[0, 170], [60, 120], [120, 150], [190, 96], [260, 140], [330, 108], [400, 146], [460, 118], [W, 140]];
+      var sx = function (pts) { return pts.map(function (p) { return [Math.round(p[0] * kx), p[1]]; }); };
+      var far = sx([[0, 170], [60, 120], [120, 150], [190, 96], [260, 140], [330, 108], [400, 146], [460, 118], [480, 140]]);
       g.fillStyle(0x1c3566, 1); this.poly(g, far, H);
       g.fillStyle(0xcfe0ff, 0.8);
-      [[60, 120], [190, 96], [330, 108], [460, 118]].forEach(function (p) { g.fillTriangle(p[0] - 9, p[1] + 10, p[0], p[1], p[0] + 9, p[1] + 10); });
+      sx([[60, 120], [190, 96], [330, 108], [460, 118]]).forEach(function (p) { g.fillTriangle(p[0] - 9, p[1] + 10, p[0], p[1], p[0] + 9, p[1] + 10); });
       // morro do meio
-      g.fillStyle(0x15284f, 1); this.poly(g, [[0, 196], [90, 168], [200, 186], [300, 162], [400, 182], [W, 170]], H);
+      g.fillStyle(0x15284f, 1); this.poly(g, sx([[0, 196], [90, 168], [200, 186], [300, 162], [400, 182], [480, 170]]), H);
       // pinheiros (araucárias de Campos)
-      for (i = 0; i < 16; i++) {
+      for (i = 0; 8 + i * 31 < W + 8; i++) {
         var px = 8 + i * 31 + (i % 3) * 5, py = 190 - (i % 4) * 5;
         g.fillStyle(0x0b2a22, 1).fillRect(px - 1, py - 4, 2, 12);
         g.fillStyle(0x123b34, 1).fillTriangle(px - 8, py - 2, px, py - 10, px + 8, py - 2);
         g.fillStyle(0x0f3329, 1).fillTriangle(px - 6, py - 8, px, py - 15, px + 6, py - 8);
       }
       // chalés
-      var cx = [54, 150, 330, 418];
+      var cx = [54 * kx, 150 * kx, 330 * kx, 418 * kx].map(Math.round);
       for (i = 0; i < cx.length; i++) this.chalet(g, cx[i], 214 - (i % 2) * 6, i);
       // chão gramado com neblina
       g.fillStyle(0x163a3a, 1).fillRect(0, BASKET_Y - 8, W, H - BASKET_Y + 8);

@@ -27,13 +27,13 @@
   };
 
   /* ---------- crisp DOM labels over the canvas ----------
-     MG.label(scene, x, y, text, opts) -> label   (x,y in game pixels 480x270, like any Phaser object)
+     MG.label(scene, x, y, text, opts) -> label   (x,y in game pixels N.W×270, like any Phaser object)
      opts: size (game px, default 9) · color (css) · bg (css background or true for a dark pill) ·
            font 'read' (Nunito, default) | 'pixel' (Pixelify) · weight · origin [ox,oy] (default [0.5,0.5]) ·
            maxWidth (game px, wraps) · align · shadow (bool, default true) · cls (extra class) · html (bool)
      label: setText(s) setPosition(x,y) setVisible(b) setAlpha(a) setColor(c) setOrigin(ox,oy) destroy()
             .el (the element)  · auto-removed when the scene shuts down.
-     Readable at any screen size (the canvas itself is only 480x270). */
+     Readable at any screen size (the canvas itself is only N.W×270). */
   var LCSS = '#nmg{position:fixed;left:0;top:0;width:0;height:0;z-index:18;pointer-events:none;overflow:hidden;' +
     'font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}' +
     '#nmg .mgl{position:absolute;left:0;top:0;white-space:nowrap;line-height:1.25;will-change:transform;' +
@@ -96,7 +96,7 @@
       if (!this.root || !this.game || !this.game.canvas) return;
       var c = this.game.canvas.getBoundingClientRect(), s = this.root.style;
       s.left = c.left + 'px'; s.top = c.top + 'px'; s.width = c.width + 'px'; s.height = c.height + 'px';
-      this.u = c.width / (N.W || 480);
+      this.u = c.height / (N.H || 270);
       s.fontSize = this.u + 'px';
     }
   };

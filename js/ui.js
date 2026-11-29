@@ -14,7 +14,7 @@
 
    Os textos/fotos são DOM por cima do canvas (alinhado e escalado com ele):
    ficam nítidos no celular, com acentos e emoji certos, e as fotos reais em
-   resolução boa. Unidade lógica: --u = 1 pixel do jogo (480×270) em px CSS.
+   resolução boa. Unidade lógica: --u = 1 pixel do jogo (N.W×270, N.W 480–640) em px CSS.
    ===================================================================== */
 (function () {
   'use strict';
@@ -248,6 +248,8 @@
 #nui-touch .abtn.dn{transform:translateY(3px);box-shadow:0 1px 0 rgba(8,22,52,.55),inset 0 0 0 3px rgba(8,22,52,.25)}
 #nui-touch.off .zone,#nui-touch.off .abtn{display:none}
 #nui-touch.nojoy .zone{display:none}
+/* durante falas a tela toda avança o diálogo: o botão A sairia por cima do texto */
+#nui-touch.nojoy .abtn{display:none}
 @media (prefers-reduced-motion: reduce){#nui *{animation-duration:.01s!important;transition:none!important;scroll-behavior:auto!important}}
 #nui.rm *{animation-duration:.01s!important;transition:none!important;scroll-behavior:auto!important}
 `;
@@ -287,9 +289,9 @@
       const c = this.game.canvas.getBoundingClientRect();
       const s = this.root.style;
       s.left = c.left + 'px'; s.top = c.top + 'px'; s.width = c.width + 'px'; s.height = c.height + 'px';
-      s.setProperty('--u', (c.width / 480).toFixed(4) + 'px');
+      s.setProperty('--u', (c.height / 270).toFixed(4) + 'px');
       // cartão/diário: mesma escala, mas sem ficar gigante em telas grandes
-      s.setProperty('--uc', Math.min(c.width / 480, 2.1).toFixed(4) + 'px');
+      s.setProperty('--uc', Math.min(c.height / 270, 2.1).toFixed(4) + 'px');
     },
     el(tag, cls, html, parent) {
       const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html;

@@ -35,7 +35,9 @@
       this.paint = this.add.renderTexture(0, 0, W, H).setOrigin(0).setDepth(5);
 
       // estrelas apagadas
+      var kx = W / 480;
       this.stars = STARS.map(function (p, i) {
+        p = [Math.round(p[0] * kx), p[1]];
         var glow = s.add.image(p[0], p[1], 'mg_glow').setScale(5).setTint(0xf4c430).setAlpha(0).setDepth(6);
         var st = s.add.image(p[0], p[1], 'mg_star').setScale(1.6).setTint(0x6d7ba8).setAlpha(0.55).setDepth(8);
         if (!s.rm) s.tweens.add({ targets: st, alpha: 0.3, duration: 900 + i * 90, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
@@ -65,25 +67,26 @@
     }
 
     buildScene() {
-      var W = this.W, H = this.H, i, g;
+      var W = this.W, H = this.H, i, g, kx = W / 480;
       this.add.image(0, 0, 'mg_vsky').setOrigin(0).setDisplaySize(W, H).setDepth(0);
       // redemoinhos fraquinhos de fundo (o "esboço" do céu)
       g = this.add.graphics().setDepth(1);
       g.lineStyle(2, 0x2b6cb0, 0.25);
-      for (i = 0; i < 7; i++) {
+      for (i = 0; 40 + i * 70 < W + 20; i++) {
         var cx = 40 + i * 70, cy = 70 + (i % 2) * 40, r = 18 + (i % 3) * 8;
         g.beginPath(); g.arc(cx, cy, r, 0.2, 4.8); g.strokePath();
         g.beginPath(); g.arc(cx + 4, cy - 2, r * 0.55, 1.2, 5.6); g.strokePath();
       }
       // lua
-      this.add.image(398, 46, 'moon').setDepth(2).setScale(1.1);
-      this.add.circle(398, 46, 24, 0xf4e9a0, 0.1).setDepth(1);
+      this.add.image(W - 82, 46, 'moon').setDepth(2).setScale(1.1);
+      this.add.circle(W - 82, 46, 24, 0xf4e9a0, 0.1).setDepth(1);
       // morros e vila
       g = this.add.graphics().setDepth(10);
       g.fillStyle(0x16305e, 1);
-      g.beginPath(); g.moveTo(0, 200); g.lineTo(80, 186); g.lineTo(170, 196); g.lineTo(260, 182); g.lineTo(360, 194); g.lineTo(W, 184); g.lineTo(W, H); g.lineTo(0, H); g.closePath(); g.fillPath();
+      g.beginPath(); g.moveTo(0, 200); g.lineTo(80 * kx, 186); g.lineTo(170 * kx, 196); g.lineTo(260 * kx, 182); g.lineTo(360 * kx, 194); g.lineTo(W, 184); g.lineTo(W, H); g.lineTo(0, H); g.closePath(); g.fillPath();
       g.fillStyle(0x0d1f44, 1).fillRect(0, 214, W, H - 214);
-      var hx = [150, 182, 214, 250, 290, 326, 362, 400];
+      var hx = [];
+      for (var hxx = 150 * kx; hxx <= W - 80 * kx; hxx += 34 + (hx.length % 3) * 3) hx.push(Math.round(hxx));
       for (i = 0; i < hx.length; i++) {
         var hw = 20 + (i % 3) * 4, hh = 14 + (i % 2) * 6, by = 216;
         g.fillStyle(0x1a2a52, 1).fillRect(hx[i], by - hh, hw, hh);
@@ -92,16 +95,17 @@
         if (i % 2) g.fillRect(hx[i] + hw - 8, by - hh + 5, 3, 3);
       }
       // igrejinha
-      g.fillStyle(0x1a2a52, 1).fillRect(228, 176, 8, 40);
-      g.fillStyle(0x24366b, 1).fillTriangle(226, 176, 232, 156, 238, 176);
+      var chx = Math.round(W * 0.475);
+      g.fillStyle(0x1a2a52, 1).fillRect(chx, 176, 8, 40);
+      g.fillStyle(0x24366b, 1).fillTriangle(chx - 2, 176, chx + 4, 156, chx + 10, 176);
       // cipreste
       g.fillStyle(0x0b2a22, 1);
       g.beginPath(); g.moveTo(26, 240); g.lineTo(14, 200); g.lineTo(20, 150); g.lineTo(28, 96); g.lineTo(36, 150); g.lineTo(44, 204); g.lineTo(38, 240); g.closePath(); g.fillPath();
       g.fillStyle(0x123b34, 1);
       g.beginPath(); g.moveTo(28, 230); g.lineTo(22, 190); g.lineTo(28, 120); g.lineTo(32, 190); g.closePath(); g.fillPath();
       // cavalete com a Vittorya e o Felipe olhando
-      this.add.image(452, 236, 'mg_easel').setScale(2).setOrigin(0.5, 1).setDepth(11);
-      MG.char(this, 'vittorya', 424, 244, 2, 0).setDepth(12);
+      this.add.image(W - 28, 236, 'mg_easel').setScale(2).setOrigin(0.5, 1).setDepth(11);
+      MG.char(this, 'vittorya', W - 56, 244, 2, 0).setDepth(12);
       MG.char(this, 'felipe', 70, 244, 2, 0).setDepth(12);
       if (this.textures.exists('lininho')) MG.char(this, 'lininho', 98, 244, 1.5, 0).setDepth(12);
     }

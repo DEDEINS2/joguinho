@@ -105,7 +105,7 @@
       for (i = 0; i < W; i += 10) g.fillStyle(0x2c3350, 1).fillRect(i, 26, 1, 5);
       // holofotes
       this.spots = [];
-      var spotX = [40, 150, 330, 440], spotC = [0xf4c430, 0xff6f91, 0x1fa3a8, 0xf4c430];
+      var kx = W / 480, spotX = [40 * kx, W / 2 - 90, W / 2 + 90, W - 40 * kx], spotC = [0xf4c430, 0xff6f91, 0x1fa3a8, 0xf4c430];
       for (i = 0; i < 4; i++) {
         var sp = this.add.graphics({ x: spotX[i], y: 30 }).setDepth(2);
         sp.fillStyle(spotC[i], 0.11).fillTriangle(0, 0, -34, 200, 34, 200);
@@ -126,7 +126,7 @@
       g.fillStyle(0x2c3350, 1).fillCircle(129, 204, 5).fillCircle(129, 215, 4).fillCircle(W - 129, 204, 5).fillCircle(W - 129, 215, 4);
       // público (silhuetas)
       var c = this.add.graphics().setDepth(6);
-      for (i = 0; i < 26; i++) {
+      for (i = 0; i * 19 < W + 10; i++) {
         var x = 6 + i * 19 + (i % 2) * 5, y = 252 + (i % 3) * 3;
         c.fillStyle(i % 2 ? 0x0a1230 : 0x0d1838, 1).fillCircle(x, y, 7).fillRect(x - 9, y + 4, 18, 20);
       }

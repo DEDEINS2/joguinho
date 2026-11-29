@@ -12,7 +12,19 @@
   }
 
   var N = window.N = window.N || {};
-  N.W = 480; N.H = 270; N.TILE = 16;
+  /* Altura fixa 270; a LARGURA acompanha o formato da tela (sempre deitada), pra preencher celulares
+     compridos (20:9 -> ~600) sem faixas. 16:9 continua 480. Mínimo 480 (telas mais quadradas ganham
+     faixa em cima/embaixo), máximo 640. Calculado uma vez no início (usa a tela física, não a janela,
+     pra já valer quando entrar em tela cheia). Todo código deve usar N.W, nunca 480 fixo. */
+  N.H = 270; N.TILE = 16;
+  N.calcWidth = function () {
+    var w = window.innerWidth, h = window.innerHeight;
+    if (N.isTouch && window.screen && screen.width && screen.height) { w = screen.width; h = screen.height; }
+    var ar = Math.max(w, h) / Math.max(1, Math.min(w, h));
+    var W = Math.round(N.H * ar / 2) * 2;
+    return Math.max(480, Math.min(640, W));
+  };
+  N.W = 480;
   N.VERSION = 1;
   N.state = freshState();
   N.events = new Phaser.Events.EventEmitter();
@@ -91,6 +103,7 @@
   /* ---------------- boot ---------------- */
   N.boot = function () {
     if (N.game) return;
+    try { N.W = N.calcWidth(); } catch (e) { N.W = 480; }
     var stub = N.Stub;
     if (!N.Sprites) N.Sprites = stub.Sprites;
     if (!N.STORY) N.STORY = stub.STORY;

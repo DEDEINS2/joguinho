@@ -31,14 +31,16 @@
       var bands = [0x0b1d4f, 0x0f2560, 0x132d70, 0x17367e, 0x1b3f88];
       bands.forEach(function (c, i) { s.add.rectangle(0, i * 42, W, 42, c).setOrigin(0); });
       var sw = this.add.graphics();
-      [[120, 60, 26], [205, 42, 18], [300, 74, 22], [70, 120, 14]].forEach(function (a, i) {
+      var kx = W / 480; // tudo que é cenário se espalha pela largura (480 em 16:9, até 640 em telas compridas)
+      [[120, 60, 26], [205, 42, 18], [300, 74, 22], [70, 120, 14], [380, 112, 16]].forEach(function (a, i) {
+        a = [a[0] * kx, a[1], a[2]];
         sw.lineStyle(2, i % 2 ? 0x9cc3ff : 0xcfe0ff, 0.22);
         sw.beginPath(); sw.arc(a[0], a[1], a[2], 0.3, Math.PI * 1.6); sw.strokePath();
         sw.beginPath(); sw.arc(a[0] + 3, a[1] + 2, a[2] * 0.55, 1.2, Math.PI * 2.1); sw.strokePath();
       });
       MG.starfield(this, 26, 1);
-      this.add.image(410, 46, 'mg_soft').setScale(1.4).setAlpha(0.35).setTint(0xf4e9a0);
-      this.add.image(410, 46, 'moon').setScale(0.9);
+      this.add.image(W - 70, 46, 'mg_soft').setScale(1.4).setAlpha(0.35).setTint(0xf4e9a0);
+      this.add.image(W - 70, 46, 'moon').setScale(0.9);
 
       // morrinho, cipreste e caminho
       var g = this.add.graphics().setDepth(2);
@@ -46,8 +48,12 @@
       g.fillStyle(0x123b34, 1).fillRect(0, 214, W, H - 214);
       g.fillStyle(0x1a4a3e, 1);
       for (var x = 0; x < W; x += 9) g.fillRect(x, 214 + (x % 3), 4, 1);
-      g.fillStyle(0x0a241f, 1).fillTriangle(434, 214, 448, 92, 462, 214).fillEllipse(448, 170, 30, 90);
-      g.fillStyle(0x15453a, 1).fillTriangle(444, 200, 449, 110, 454, 200);
+      var cyx = W - 32;
+      g.fillStyle(0x0a241f, 1).fillTriangle(cyx - 14, 214, cyx, 92, cyx + 14, 214).fillEllipse(cyx, 170, 30, 90);
+      g.fillStyle(0x15453a, 1).fillTriangle(cyx - 4, 200, cyx + 1, 110, cyx + 6, 200);
+      if (W > 540) { // tela comprida: um segundo cipreste menorzinho
+        g.fillStyle(0x0a241f, 1).fillTriangle(cyx - 44, 214, cyx - 34, 130, cyx - 24, 214).fillEllipse(cyx - 34, 186, 20, 56);
+      }
       g.fillStyle(0x3a3226, 1).fillRect(W / 2 - 50, 222, 100, 3);
 
       // poste com luz

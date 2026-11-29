@@ -30,15 +30,17 @@
       // céu
       [0x081634, 0x0b1d4f, 0x10276a].forEach(function (c, i) { s.add.rectangle(0, i * 26, W, 26, c).setOrigin(0); });
       var sw = this.add.graphics();
+      var kx = W / 480, mx = Math.round(W * 0.775); // lua e enfeites acompanham a largura
       [[110, 34, 20], [250, 28, 14], [180, 52, 10]].forEach(function (a) {
+        a = [a[0] * kx, a[1], a[2]];
         sw.lineStyle(2, 0xcfe0ff, 0.16); sw.beginPath(); sw.arc(a[0], a[1], a[2], 0.2, Math.PI * 1.7); sw.strokePath();
       });
       for (var i = 0; i < 18; i++) {
         var st = this.add.image(Phaser.Math.Between(6, W - 6), Phaser.Math.Between(22, this.seaY - 6), 'sparkle').setAlpha(0.4 + Math.random() * 0.6);
         if (!this.rm) this.tweens.add({ targets: st, alpha: 0.15, duration: 900 + Math.random() * 1400, yoyo: true, repeat: -1, delay: Math.random() * 900 });
       }
-      this.add.image(372, 36, 'mg_soft').setScale(1.4).setAlpha(0.35).setTint(0xf4e9a0);
-      this.add.image(372, 36, 'moon').setScale(0.9);
+      this.add.image(mx, 36, 'mg_soft').setScale(1.4).setAlpha(0.35).setTint(0xf4e9a0);
+      this.add.image(mx, 36, 'moon').setScale(0.9);
 
       // mar com reflexo da lua
       this.add.rectangle(0, this.seaY, W, this.shoreY - this.seaY + 30, 0x14336e).setOrigin(0);
@@ -46,7 +48,7 @@
       var refl = this.add.graphics();
       for (i = 0; i < 9; i++) {
         var ww = 18 - i * 1.5;
-        refl.fillStyle(0xf4e9a0, 0.5 - i * 0.04).fillRect(372 - ww / 2 + (i % 2 ? 3 : -3), this.seaY + 4 + i * 5, ww, 1);
+        refl.fillStyle(0xf4e9a0, 0.5 - i * 0.04).fillRect(mx - ww / 2 + (i % 2 ? 3 : -3), this.seaY + 4 + i * 5, ww, 1);
       }
       this.swells = [];
       for (i = 0; i < 7; i++) {
@@ -66,17 +68,22 @@
 
       // guarda-sol e conchinhas
       var u = this.add.graphics().setDepth(3);
-      u.fillStyle(0x6e4826, 1).fillRect(437, 172, 2, 62);
-      u.fillStyle(0xff6f91, 1).fillTriangle(404, 178, 438, 160, 472, 178);
-      u.fillStyle(0xfff4c9, 1).fillTriangle(426, 178, 438, 160, 450, 178);
-      u.fillStyle(0x8a6a45, 0.5).fillEllipse(440, 236, 40, 6);
-      u.fillStyle(0xfff4c9, 1).fillRect(70, 160, 3, 2).fillRect(30, 220, 2, 2).fillRect(400, 252, 3, 2);
-      u.fillStyle(0xff9fb4, 1).fillRect(71, 159, 1, 1).fillRect(401, 251, 1, 1);
+      var ux = W - 42; // guarda-sol preso à direita
+      u.fillStyle(0x6e4826, 1).fillRect(ux - 1, 172, 2, 62);
+      u.fillStyle(0xff6f91, 1).fillTriangle(ux - 34, 178, ux, 160, ux + 34, 178);
+      u.fillStyle(0xfff4c9, 1).fillTriangle(ux - 12, 178, ux, 160, ux + 12, 178);
+      u.fillStyle(0x8a6a45, 0.5).fillEllipse(ux + 2, 236, 40, 6);
+      u.fillStyle(0xfff4c9, 1).fillRect(70 * kx, 160, 3, 2).fillRect(30, 220, 2, 2).fillRect(400 * kx, 252, 3, 2);
+      u.fillStyle(0xff9fb4, 1).fillRect(70 * kx + 1, 159, 1, 1).fillRect(400 * kx + 1, 251, 1, 1);
+      if (W > 540) { // tela comprida: uma toalhinha e um baldinho do lado esquerdo
+        u.fillStyle(0x1fa3a8, 1).fillRect(26, 196, 34, 14); u.fillStyle(0xfff4c9, 1).fillRect(26, 200, 34, 2).fillRect(26, 205, 34, 2);
+        u.fillStyle(0xff6f91, 1).fillRect(70, 204, 8, 7); u.fillStyle(0xe8a33a, 1).fillRect(69, 203, 10, 1);
+      }
 
       // os neneins e o Lininho
-      this.fel = this.add.sprite(128, 236, 'felipe', frameOr(this, 'felipe', 8)).setOrigin(0.5, 1).setScale(2).setDepth(6);
-      this.vit = this.add.sprite(354, 236, 'vittorya', frameOr(this, 'vittorya', 4)).setOrigin(0.5, 1).setScale(2).setDepth(6);
-      if (this.textures.exists('lininho')) this.cat = this.add.sprite(388, 242, 'lininho', 0).setOrigin(0.5, 1).setScale(2).setDepth(6);
+      this.fel = this.add.sprite(W / 2 - 112, 236, 'felipe', frameOr(this, 'felipe', 8)).setOrigin(0.5, 1).setScale(2).setDepth(6);
+      this.vit = this.add.sprite(W / 2 + 114, 236, 'vittorya', frameOr(this, 'vittorya', 4)).setOrigin(0.5, 1).setScale(2).setDepth(6);
+      if (this.textures.exists('lininho')) this.cat = this.add.sprite(W / 2 + 148, 242, 'lininho', 0).setOrigin(0.5, 1).setScale(2).setDepth(6);
       MG.label(this, W / 2, 32, '01/09/2025', { size: 11, color: '#dce8ff', bg: 'rgba(5,13,34,.55)' });
 
       // pontinhos do coração (curva clássica do coração), começando no "vale" de cima

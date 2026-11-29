@@ -34,6 +34,7 @@
       this.add.rectangle(0, 200, W, H - 200, 0x132d70).setOrigin(0);
       var sw = this.add.graphics();
       [[90, 150, 30], [250, 96, 40], [400, 40, 22], [330, 190, 26]].forEach(function (a, i) {
+        a = [a[0] * W / 480, a[1], a[2]];
         sw.lineStyle(2, i % 2 ? 0x6f9be0 : 0xcfe0ff, 0.14);
         for (var r = 0; r < 3; r++) { sw.beginPath(); sw.arc(a[0], a[1], a[2] - r * 8, r, Math.PI * 1.5 + r); sw.strokePath(); }
       });
@@ -61,7 +62,9 @@
       this.stars = [];
       for (var i = 0; i < SPOTS.length; i++) {
         var wi = perm[i];
-        var x = SPOTS[i][0] + Phaser.Math.Between(-8, 8), y = SPOTS[i][1] + Phaser.Math.Between(-6, 6);
+        // espalha as estrelas entre a esquerda (depois do casal) e a direita, para qualquer largura
+        var sx = 138 + (SPOTS[i][0] - 138) * (W - 52 - 138) / (428 - 138);
+        var x = sx + Phaser.Math.Between(-8, 8), y = SPOTS[i][1] + Phaser.Math.Between(-6, 6);
         var glow = this.add.image(x, y, 'mg_soft').setScale(0.6).setAlpha(0.4).setTint(0xf4c430).setDepth(11);
         var im = this.add.image(x, y, 'mg_star').setScale(2).setDepth(12);
         var lb = MG.label(this, x, y + 19, WORDS[wi], { size: 14, color: '#fff8e6', bg: 'rgba(5,13,34,.6)' });

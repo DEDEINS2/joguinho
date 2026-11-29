@@ -44,10 +44,10 @@
     '.ns-title h1{text-shadow:0 calc(var(--u)*2) 0 #b5731f,0 calc(var(--u)*4) 0 var(--ink),0 0 calc(var(--u)*18) rgba(244,198,78,.35)}',
     '#nscn{font-variant-ligatures:none;font-feature-settings:"liga" 0,"clig" 0}',
     /* final */
-    '.ns-cap{position:absolute;left:0;right:0;bottom:calc(var(--u)*18);text-align:center;font-size:max(13px,calc(var(--u)*9));color:var(--gold2);',
+    '.ns-cap{position:absolute;left:0;right:0;bottom:calc(var(--u)*46);text-align:center;font-size:max(13px,calc(var(--u)*9));color:var(--gold2);',
     ' text-shadow:0 calc(var(--u)*1) 0 var(--ink);transition:opacity .5s}',
     '.ns-cap small{display:block;color:#a9c2f2;font-size:.8em}',
-    '.ns-open{position:absolute;left:50%;bottom:calc(var(--u)*16);transform:translateX(-50%);animation:nsIn .6s both}',
+    '.ns-open{position:absolute;left:50%;bottom:calc(var(--u)*50);transform:translateX(-50%);animation:nsIn .6s both}',
     '.ns-open .btn:hover{transform:none}',
     '.ns-ov{position:absolute;inset:0;pointer-events:auto;display:flex;align-items:center;justify-content:center;',
     ' background:radial-gradient(ellipse at 50% 40%,rgba(15,35,88,.45),rgba(4,10,30,.82));animation:nsFade .4s both}',
@@ -101,7 +101,7 @@
       if (!this.root || !this.game || !this.game.canvas) return;
       var c = this.game.canvas.getBoundingClientRect(), s = this.root.style;
       s.left = c.left + 'px'; s.top = c.top + 'px'; s.width = c.width + 'px'; s.height = c.height + 'px';
-      s.setProperty('--u', (c.width / 480).toFixed(4) + 'px');
+      s.setProperty('--u', (c.height / 270).toFixed(4) + 'px');
     },
     el: function (tag, cls, html, parent) {
       var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html;
@@ -116,7 +116,7 @@
     var sky = scene.add.tileSprite(0, 0, N.W, N.H, 'skyswirl').setOrigin(0).setTileScale(2.2, 2.2).setDepth(-20);
     sky.layer2 = scene.add.tileSprite(0, 0, N.W, N.H, 'skyswirl').setOrigin(0).setTileScale(3.2, 3.2).setAlpha(0.2).setBlendMode(Phaser.BlendModes.ADD).setDepth(-19.5);
     if (scene.textures.exists('moon')) {
-      var mx = opts.moonX || 410, my = opts.moonY || 40;
+      var mx = opts.moonX || (N.W - 70), my = opts.moonY || 40;
       scene.add.image(mx, my, 'w_glowMoon').setAlpha(0.65).setScale(2.2).setBlendMode(Phaser.BlendModes.ADD).setDepth(-19);
       scene.add.image(mx, my, 'moon').setScale(1.3).setDepth(-18);
     }
@@ -130,7 +130,7 @@
       }
       if (!rm) scene.tweens.add({ targets: st, alpha: 0.12, duration: 800 + rnd() * 1800, yoyo: true, repeat: -1, delay: rnd() * 2000, ease: 'Sine.easeInOut' });
     }
-    if (scene.textures.exists('w_hills')) scene.add.image(0, N.H - 60 - (opts.hillLift || 0), 'w_hills').setOrigin(0).setDepth(-15);
+    if (scene.textures.exists('w_hills')) scene.add.tileSprite(0, N.H - 60 - (opts.hillLift || 0), N.W, 60, 'w_hills').setOrigin(0).setDepth(-15);
     return sky;
   }
   function ensureGlow(scene) {
@@ -142,10 +142,10 @@
       gg.fillStyle = rg; gg.fillRect(0, 0, 64, 64); cc.refresh();
     });
     if (!scene.textures.exists('w_vig')) {
-      var vc = scene.textures.createCanvas('w_vig', 240, 135), vg = vc.getContext();
-      var vr = vg.createRadialGradient(120, 70, 40, 120, 70, 150);
+      var vc = scene.textures.createCanvas('w_vig', Math.round(N.W / 2), 135), vg = vc.getContext();
+      var vw = Math.round(N.W / 2), vr = vg.createRadialGradient(vw / 2, 70, 40, vw / 2, 70, 150 * vw / 240);
       vr.addColorStop(0, 'rgba(5,13,34,0)'); vr.addColorStop(0.6, 'rgba(5,13,34,.12)'); vr.addColorStop(1, 'rgba(5,13,34,.6)');
-      vg.fillStyle = vr; vg.fillRect(0, 0, 240, 135); vc.refresh();
+      vg.fillStyle = vr; vg.fillRect(0, 0, vw, 135); vc.refresh();
     }
     if (scene.textures.exists('w_glow')) return;
     var c = scene.textures.createCanvas('w_glow', 64, 64), g = c.getContext();
@@ -157,10 +157,10 @@
     if (scene.textures.exists('w_hills')) return;
     var h = scene.textures.createCanvas('w_hills', 480, 60), k = h.getContext(), x;
     k.fillStyle = '#16306a'; k.beginPath(); k.moveTo(0, 60);
-    for (x = 0; x <= 480; x += 4) k.lineTo(x, 26 + 10 * Math.sin(x / 47) + 6 * Math.sin(x / 19 + 2));
+    for (x = 0; x <= 480; x += 4) k.lineTo(x, 26 + 10 * Math.sin(x * Math.PI * 2 * 10 / 480) + 6 * Math.sin(x * Math.PI * 2 * 25 / 480 + 2));
     k.lineTo(480, 60); k.closePath(); k.fill();
     k.fillStyle = '#0f2352'; k.beginPath(); k.moveTo(0, 60);
-    for (x = 0; x <= 480; x += 4) k.lineTo(x, 40 + 7 * Math.sin(x / 31 + 1) + 4 * Math.sin(x / 13));
+    for (x = 0; x <= 480; x += 4) k.lineTo(x, 40 + 7 * Math.sin(x * Math.PI * 2 * 15 / 480 + 1) + 4 * Math.sin(x * Math.PI * 2 * 37 / 480));
     k.lineTo(480, 60); k.closePath(); k.fill(); h.refresh();
   }
   function playIf(spr, key) { if (spr.scene.anims.exists(key)) spr.play(key); }
@@ -203,7 +203,7 @@
         var row = [T.cypress, -1, T.roof, T.roof, T.roof, -1, -1, T.tree, -1, T.roof, T.roof, -1, T.cypress, T.tree, -1, T.roof, T.roof, T.roof, -1, T.cypress];
         var row2 = [T.cypress, -1, T.wall, T.window, T.wall, -1, -1, T.tree, -1, T.window, T.wall, -1, T.cypress, T.tree, -1, T.wall, T.window, T.wall, -1, T.cypress];
         var y0 = N.H - 48;
-        for (var i = 0; i < 30; i++) {
+        for (var i = 0, nt = Math.ceil(N.W / 16) + 1; i < nt; i++) {
           var x = i * 16, a = row[i % row.length], b = row2[i % row2.length];
           this.add.image(x, y0 + 32, 'tiles', i % 3 ? T.grass : T.grass2).setOrigin(0).setDepth(-10);
           var bk = b === T.cypress && this.textures.exists('cypressTall') ? -1 : b;
@@ -219,15 +219,15 @@
         }
         this.add.rectangle(0, y0 + 30, N.W, 4, 0xc9a65a).setOrigin(0).setDepth(-9).setAlpha(0.9);
       }
-      var gy = N.H - 18;
-      this.f = this.add.sprite(360, gy, 'felipe').setOrigin(0.5, 1).setDepth(5);
-      this.v = this.add.sprite(378, gy, 'vittorya').setOrigin(0.5, 1).setDepth(5);
-      this.c = this.add.sprite(398, gy + 1, 'lininho').setOrigin(0.5, 1).setDepth(5);
+      var gy = N.H - 18, px = Math.round(N.W * 0.75);
+      this.f = this.add.sprite(px, gy, 'felipe').setOrigin(0.5, 1).setDepth(5);
+      this.v = this.add.sprite(px + 18, gy, 'vittorya').setOrigin(0.5, 1).setDepth(5);
+      this.c = this.add.sprite(px + 38, gy + 1, 'lininho').setOrigin(0.5, 1).setDepth(5);
       playIf(this.f, 'felipe-idle-right'); playIf(this.v, 'vittorya-idle-left'); playIf(this.c, 'lininho-sit');
       [this.f, this.v, this.c].forEach(function (c) { shadowUnder(s, c, c === s.c ? 0.75 : 0.9); });
       fireflies(this, 26, 120, N.H - 20);
       this.add.image(0, 0, 'w_vig').setOrigin(0).setDisplaySize(N.W, N.H).setDepth(20);
-      var h = this.add.image(369, gy - 30, this.textures.exists('heartBig') ? 'heartBig' : 'heart').setDepth(6);
+      var h = this.add.image(px + 9, gy - 30, this.textures.exists('heartBig') ? 'heartBig' : 'heart').setDepth(6);
       if (!rm) this.tweens.add({ targets: h, y: gy - 35, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
       this.cameras.main.fadeIn(rm ? 0 : 700, 8, 22, 52);
       music('vila');
@@ -300,17 +300,17 @@
       this.sky = nightSky(this, { seed: 28, stars: 80, moonX: 60, moonY: 34, hillLift: 4 });
       // os três no morrinho olhando o céu
       var gy = N.H - 14;
-      this.add.ellipse(240, N.H + 10, 220, 54, 0x0b1a40).setDepth(-12);
-      var f = this.add.sprite(230, gy, 'felipe').setOrigin(0.5, 1);
-      var v = this.add.sprite(246, gy, 'vittorya').setOrigin(0.5, 1);
-      var c = this.add.sprite(264, gy + 1, 'lininho').setOrigin(0.5, 1);
+      this.add.ellipse(N.W / 2, N.H + 10, 220, 54, 0x0b1a40).setDepth(-12);
+      var f = this.add.sprite(N.W / 2 - 10, gy, 'felipe').setOrigin(0.5, 1);
+      var v = this.add.sprite(N.W / 2 + 6, gy, 'vittorya').setOrigin(0.5, 1);
+      var c = this.add.sprite(N.W / 2 + 24, gy + 1, 'lininho').setOrigin(0.5, 1);
       playIf(f, 'felipe-idle-up'); playIf(v, 'vittorya-idle-up'); playIf(c, 'lininho-sit');
       [f, v, c].forEach(function (k) { shadowUnder(s, k, k === c ? 0.75 : 0.9); });
       fireflies(this, 22, 150, N.H - 10);
 
       // constelação em coração: uma estrela por lugar
       var places = ((N.STORY && N.STORY.places) || []).slice().sort(function (a, b) { return (a.order || 0) - (b.order || 0); });
-      var n = Math.max(places.length, 1), cx = 240, cy = 92;
+      var n = Math.max(places.length, 1), cx = N.W / 2, cy = 92;
       this.pts = [];
       for (var i = 0; i < n; i++) {
         var t = Math.PI + i * (Math.PI * 2 / n);
@@ -382,7 +382,7 @@
       this.cap.innerHTML = 'Todas as nossas estrelas estão acesas.<small>e ainda tem muito céu pra gente</small>';
       if (!reduced()) {
         for (var i = 0; i < 24; i++) {
-          var h = this.add.image(170 + Math.random() * 140, N.H - 30, 'heart').setDepth(4).setAlpha(0).setScale(0.6 + Math.random() * 0.5);
+          var h = this.add.image(N.W / 2 - 70 + Math.random() * 140, N.H - 30, 'heart').setDepth(4).setAlpha(0).setScale(0.6 + Math.random() * 0.5);
           this.tweens.add({ targets: h, y: 40 + Math.random() * 100, alpha: { from: 0.9, to: 0 }, duration: 2600 + Math.random() * 1800, delay: i * 120, ease: 'Sine.easeOut' });
         }
       }
